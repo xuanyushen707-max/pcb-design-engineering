@@ -1,0 +1,1689 @@
+{
+  "schema_version": "1.0",
+  "project": "usb_c_uart_bridge",
+  "title": "USB-C to 3.3 V UART Debug Adapter",
+  "revision": "A-demo",
+  "status": "Pre-layout planning demonstration; not fabricated or production-released. Stackup, connector MPN/footprint, enclosure, impedance and thermal values require fab/structural/vendor confirmation.",
+  "verified_on": "2026-12-18",
+  "sources": [
+    {
+      "item": "U1 CH340C",
+      "document": "WCH CH340 datasheet (CH340DS1, v3.3 / 2024-01-02 per WCH datasheet listing; content cross-checked via WCH product page and datasheet mirrors)",
+      "used_for": "SOP-16 pin map: 1 GND, 2 TXD, 3 RXD, 4 V3, 5 UD+, 6 UD-, 7 NC, 8 NC/OUT# option, 9 CTS#, 10 DSR#, 11 RI#, 12 DCD#, 13 DTR#, 14 RTS#, 15 R232, 16 VCC; built-in clock; UD+/UD- no series resistor; V3 tied to VCC at 3.3 V; 0.1 uF VCC decoupling",
+      "production_note": "Re-check WCH latest datasheet/errata and batch pin-8 option before production."
+    },
+    {
+      "item": "U4 USBLC6-2SC6",
+      "document": "ST USBLC6-2 datasheet DS4260 and ST product page",
+      "used_for": "SOT-23-6 pinout: 1/6 I/O1, 2 GND, 3/4 I/O2, 5 VBUS; flow-through layout; low line capacitance 3.5 pF max; VBUS protection",
+      "production_note": "Use ST-recommended application/layout and verify latest datasheet."
+    },
+    {
+      "item": "U2 AP2112K-3.3TRG1",
+      "document": "Diodes Incorporated AP2112K datasheet (distributor/mirror copies accessed 2026-12-18)",
+      "used_for": "SOT-25 pinout: 1 VIN, 2 GND, 3 EN, 4 NC, 5 VOUT; 600 mA LDO; 1.0 uF ceramic output capacitor stability; EN active high",
+      "production_note": "Verify official Diodes datasheet revision and thermal/absolute-maximum ratings before production."
+    },
+    {
+      "item": "J1 USB Type-C",
+      "document": "USB Type-C Cable and Connector Specification; USB 2.0 Specification",
+      "used_for": "Sink CC1/CC2 each with independent 5.1 kOhm Rd to GND; 16-pin USB2-only receptacle contact set; USB 2.0 90 Ohm +/-15% differential and 45 Ohm +/-15% single-ended target",
+      "production_note": "16P contact numbering/mechanical pads depend on selected connector MPN drawing; confirm with vendor footprint and enclosure."
+    },
+    {
+      "item": "Numeric methods",
+      "document": "IPC-2221 empirical current fit (heuristic) and local pcb_calc.py",
+      "used_for": "Trace width/voltage drop, microstrip/differential 90 Ohm planning estimate, LDO thermal estimate, via resistance",
+      "production_note": "Use IPC-2152/fab stackup/field solver/thermal simulation and measurements for production sign-off."
+    },
+    {
+      "item": "LCSC sourcing candidates",
+      "document": "LCSC live search page / OSHWHUB project BOM listings accessed 2026-12-18 via web search",
+      "used_for": "Candidate LCSC C numbers: J1 TYPE-C 16PIN 2MD(073) C2765186; U1 CH340C C84681; U2 AP2112K-3.3TRG1 C51118; U4 USBLC6-2SC6 C7519; R1/R2 5.1k C23186; R3 10k C25804; R5/R6 22R C2930077; C1/C2/C4 100nF C1591",
+      "production_note": "C numbers/stock/price/package/datasheet must be re-verified live on LCSC before BOM freeze/order; pending refs must be selected on LCSC; no codes fabricated."
+    }
+  ],
+  "board": {
+    "width_mm": 38.0,
+    "height_mm": 16.0,
+    "thickness_mm": 1.6,
+    "layers": 4,
+    "corner_radius_mm": 1.0,
+    "surface_finish": "TBD with fab (ENIG or HASL evaluated for 0.5 mm pitch SOP-16 and 0603/0805; ENIG preferred for fine-pitch planarity if cost acceptable)",
+    "mounting_holes": [
+      {
+        "ref": "H1",
+        "x_mm": 31.5,
+        "y_mm": 2.8,
+        "finished": "NPTH 2.2 mm",
+        "keepout_radius_mm": 2.1
+      },
+      {
+        "ref": "H2",
+        "x_mm": 31.5,
+        "y_mm": 13.2,
+        "finished": "NPTH 2.2 mm",
+        "keepout_radius_mm": 2.1
+      }
+    ],
+    "stackup_planning_assumption": {
+      "status": "assumed for planning only; replace with target fab stackup confirmation",
+      "layers": [
+        {
+          "layer": "L1",
+          "role": "Top: components, USB pair, UART, power routing",
+          "copper_um": 35,
+          "dielectric_below": "0.20 mm prepreg, Dk 4.2, Df 0.02 @ 1 GHz (assumed)"
+        },
+        {
+          "layer": "L2",
+          "role": "GND solid reference",
+          "copper_um": 17.5,
+          "dielectric_below": "1.06 mm core, Dk 4.4, Df 0.02 @ 1 GHz (assumed)"
+        },
+        {
+          "layer": "L3",
+          "role": "3V3 local power polygon / spare slow routing (no high-speed)",
+          "copper_um": 17.5,
+          "dielectric_below": "0.20 mm prepreg, Dk 4.2, Df 0.02 @ 1 GHz (assumed)"
+        },
+        {
+          "layer": "L4",
+          "role": "Bottom: GND fill / optional slow straps only",
+          "copper_um": 35,
+          "dielectric_below": null
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "ref": "J1",
+      "name": "USB Type-C 16-pin receptacle (USB 2.0 only)",
+      "mpn": "Candidate: SHOU HAN TYPE-C 16PIN 2MD(073), LCSC C2765186 (verify vendor drawing)",
+      "package": "USB-C 16P SMD (vendor footprint TBD)",
+      "critical_params": "USB 2.0 Full Speed/High Speed capable receptacle wired for USB 2.0 only; 16 contacts + shield; sink role; 5 V VBUS only (no PD)",
+      "function_module": "USB interface and protection entry",
+      "role": "External USB-C port: receives 5 V VBUS from host/source, connects D+/D- to U4/U1, presents independent 5.1 kOhm Rd on CC1/CC2, and ties shield tabs to GND.",
+      "inputs": "External USB-C host/source: VBUS 5 V on A4/A9/B4/B9; D+/D- (A6/B6, A7/B7); cable shield to SHIELD pads",
+      "outputs": "VBUS_RAW to U4.5/C4/F1; USB_DP and USB_DM to U4 (same electrical nets through U4 flow-through pads)",
+      "must_be_near": "R1/R2 (CC1/CC2 5.1 kOhm) and U4/C4 immediately at entry; F1 near VBUS entry; ESD return to L2 GND via nearby vias",
+      "must_avoid": "High-profile parts within plug/cable envelope; board-route keepout over shell/plug insertion zone; anything between J1 and U4 on the USB pair",
+      "risk": "External user connector; mechanical insertion/extraction stress; ESD; polarity/orientation; connector MPN/pin mapping TBD",
+      "region": "USB interface zone (left edge)",
+      "x_mm": 3.7,
+      "y_mm": 8.0,
+      "orientation": "mating face toward -X (left board edge); cable exits left; pin names per 16P USB2 receptacle; actual footprint/graphics TBD",
+      "thermal_shield_test_service": "Shield/fixed pads with mechanical reinforcement; shield tabs tied to L2 GND with multiple vias (plastic enclosure, no PE); ESD protection U4; no USB test stub",
+      "basis": "USB Type-C/ USB 2.0 specifications; connector vendor drawing TBD; interface_planning.md; connector_mechanical_design.md",
+      "error_consequence": "Wrong orientation/overhang prevents enclosure fit or plug insertion; long/unsymmetrical path to U4 causes signal/ESD degradation; shared CC resistor breaks sink detection.",
+      "in_bom": true,
+      "external": true,
+      "interface": true,
+      "lcsc_part_no": "C2765186",
+      "lcsc_note": "候选：SHOU HAN(首韩) TYPE-C 16PIN 2MD(073)，16P 卧贴母座（立创检索 2026-12-18；下单前以实时页面核对）",
+      "footprint_source": "立创/EDA 库或厂商推荐封装候选；须按 SHOU HAN 官方尺寸图/推荐焊盘核对，缺失则自建",
+      "footprint_status": "待核验（官方图纸/1:1/3D/首件）；若库无封装则按原厂手册绘制"
+    },
+    {
+      "ref": "J2",
+      "name": "1x4 2.54 mm straight pin header",
+      "mpn": "TBD (generic 1x4 2.54 mm header)",
+      "package": "THT 1x4, 2.54 mm pitch, pin 1 square pad",
+      "critical_params": "3.3 V TTL UART plus 3V3/GND; external wiring from factory/repair personnel; 3V3 output budget <= 45 mA total",
+      "function_module": "UART / service interface",
+      "role": "External service/debug UART header: pin 1 GND, pin 2 3V3 output, pin 3 TXD (board out), pin 4 RXD (board in); used with a 3.3 V USB-UART or target MCU during test/repair.",
+      "inputs": "Target RXD/TXD wiring: target TXD drives J2.4 (RXD_HDR); optional 3V3 load; GND reference",
+      "outputs": "J2.3 TXD_HDR (board TX) to target RXD; J2.2 3V3 output (<= 45 mA); J2.1 GND reference",
+      "must_be_near": "R5/R6 22 Ohm series resistors near U1/J2; R3 10 kOhm RXD pull-up near U1; C3/C6 3V3 decoupling; test points TP1/TP4",
+      "must_avoid": "Water/tall parts blocking pin access; high-voltage or noisy circuits; connector plug envelope; mounting holes H1/H2",
+      "risk": "External wiring/service header; reverse polarity if pinout miswired; 3.3 V only (5 V will damage CH340C); no dedicated ESD array because internal/service-only (add low-cap ESD if enclosure makes it field-accessible)",
+      "region": "UART/service interface zone (right edge)",
+      "x_mm": 36.5,
+      "y_mm": 8.0,
+      "orientation": "pin row along Y at X=36.5 mm; pin 1 at Y=4.19 mm (bottom), pins 2/3/4 at Y=6.73/9.27/11.81 mm; plug direction +X (right edge), cable exits right",
+      "thermal_shield_test_service": "Pin 1 square pad; silkscreen labels and 3.3 V warning beside header; accessible for service probe/cable; optional light pull-up/pull-down defaults per U1/R3; no field ESD array in base BOM",
+      "basis": "CH340C datasheet UART interface; interface_planning.md; project assumption that J2 is internal/service-only (Q2 in requirements)",
+      "error_consequence": "5 V target logic or reversed 3V3/GND can damage U1 or external device; blocked header prevents factory programming/diagnostics; swapped TX/RX prevents communication.",
+      "in_bom": true,
+      "external": true,
+      "interface": true,
+      "lcsc_part_no": "待核验（LCSC 1x4 2.54 mm 直排针选型）",
+      "lcsc_note": "需在立创商城选定具体 THT 1x4 2.54 mm 排针 MPN/C 编号；核对孔径/焊盘/高度/3D",
+      "footprint_source": "EDA/立创 1x4 2.54 mm THT 封装候选；按连接器数据手册核对",
+      "footprint_status": "待核验"
+    },
+    {
+      "ref": "U1",
+      "name": "CH340C",
+      "mpn": "CH340C",
+      "package": "SOP-16, 1.27 mm pitch",
+      "critical_params": "USB 2.0 Full Speed to UART bridge; built-in clock; 3.3 V supply (VCC and V3 tied to 3V3); UART baud up to 2 Mbps per datasheet; 3.3 V I/O",
+      "function_module": "USB-UART bridge (core)",
+      "role": "Converts USB D+/D- traffic from J1 into 3.3 V asynchronous UART TXD/RXD at J2; built-in clock so no crystal is required; MODEM inputs tied to defined inactive/allowing levels where unused.",
+      "inputs": "USB_DP pin 5, USB_DM pin 6 from U4; 3V3 on pins 4 and 16; RX data on pin 3 via R6 from J2.4; config straps: pin 9 GND, pins 10/11/12 3V3, pin 15 GND",
+      "outputs": "TXD pin 2 (U1_TXD) through R5 to J2.3; USB signals through U4 to J1; UART status via software/driver",
+      "must_be_near": "C1 100 nF at pin 16, C2 100 nF at pin 4, R3 10 kOhm at pin 3, R5/R6 22 Ohm near U1/J2, USB pair directly from U4",
+      "must_avoid": "DC-DC/LDO heat, board-edge flex/depanel stress, long USB routing or cross-split reference, high-current/power return paths",
+      "risk": "Digital IC; ESD sensitive; 3.3 V only I/O; unused pins 7/8/13/14 must be treated as NC outputs/NC per datasheet",
+      "region": "Core zone (center-right)",
+      "x_mm": 24.5,
+      "y_mm": 8.0,
+      "orientation": "SOP-16 rotated 180 deg: pin 1 top-right; pins 1-8 along top right-to-left; pins 9-16 along bottom left-to-right; pin 1 marker visible",
+      "thermal_shield_test_service": "C1/C2 local decoupling with close GND vias; no dedicated test points on USB pair; serviceable SOP-16; GND plane continuous under/near",
+      "basis": "WCH CH340 datasheet CH340DS1; USB 2.0; component_placement.md",
+      "error_consequence": "Missing V3-to-3V3 tie or wrong VCC causes unreliable USB/UART; series resistors on UD+/UD- or long USB stubs degrade USB; floating configured inputs/unused outputs miswired can cause erratic behavior; 5 V on I/O can damage part.",
+      "in_bom": true,
+      "external": false,
+      "interface": false,
+      "lcsc_part_no": "C84681",
+      "lcsc_note": "候选：WCH CH340C SOP-16（OSHWHUB BOM/立创检索交叉核对 2026-12-18；下单前实时核对）",
+      "footprint_source": "EDA/立创库 SOP-16 1.27 mm 候选（如 SOP-16_L10.0-W3.9-P1.27-LS6.0-BL）；按 WCH CH340DS1 封装图核对",
+      "footprint_status": "待库审核（pin1/尺寸/焊盘/丝印/1:1/3D）"
+    },
+    {
+      "ref": "U2",
+      "name": "AP2112K-3.3TRG1",
+      "mpn": "AP2112K-3.3TRG1",
+      "package": "SOT-25 (SOT-23-5)",
+      "critical_params": "3.3 V fixed LDO, 600 mA guarantee, input up to 6 V class, EN active high, 1.0 uF ceramic output capacitor stable per datasheet, SOT-25",
+      "function_module": "Power conversion (5 V to 3.3 V LDO)",
+      "role": "Regulates fused USB 5 V (5V_FUSED) down to clean 3.3 V for U1, the LED/pull-ups, and the 3V3 output on J2 (<= 45 mA external budget).",
+      "inputs": "5V_FUSED on pin 1 (VIN) and pin 3 (EN tied to VIN); GND pin 2",
+      "outputs": "3V3 on pin 5 (VOUT) to C6/C3, U1, R3/R4, J2.2, TP4",
+      "must_be_near": "C5 1 uF at VIN/GND, C6 1 uF at VOUT/GND, C3 4.7 uF bulk near 3V3, F1 upstream; copper area for self-heating",
+      "must_avoid": "Heat sources, long/high-impedance ground return, C5/C6 far from pins, board-edge stress; do not connect pin 4 (NC) to any net",
+      "risk": "Thermal dissipation up to ~0.13 W at 5.25 V/66.7 mA; pinout/polarity critical; 6 V class input means transients above abs max must be prevented by USB source/protection",
+      "region": "Power zone (lower-left of center)",
+      "x_mm": 16.8,
+      "y_mm": 4.3,
+      "orientation": "SOT-25: pin 1 VIN (left), pin 2 GND (bottom), pin 3 EN (right/top per drawing), pin 4 NC, pin 5 VOUT; verify against Diodes package drawing/footprint",
+      "thermal_shield_test_service": "Copper pour on 3V3/VIN and thermal relief to GND; worst-case Tj estimate ~96 C at 70 C ambient assuming RthJA=200 C/W (must be verified); accessible top-side for rework",
+      "basis": "Diodes AP2112K datasheet; NOPWR/power_integrity.md; thermal_design.md",
+      "error_consequence": "Insufficient copper/high ambient causes thermal shutdown or reduced life; missing/incorrect output capacitor causes instability; pin 4 tied by mistake or EN floating causes wrong operation.",
+      "in_bom": true,
+      "external": false,
+      "interface": false,
+      "lcsc_part_no": "C51118",
+      "lcsc_note": "候选：Diodes AP2112K-3.3TRG1 SOT-25（立创页面检索 2026-12-18；下单前实时核对）",
+      "footprint_source": "EDA/立创库 SOT-25 (SOT-23-5) 候选；按 Diodes 数据手册封装图核对",
+      "footprint_status": "待库审核"
+    },
+    {
+      "ref": "U4",
+      "name": "USBLC6-2SC6",
+      "mpn": "USBLC6-2SC6",
+      "package": "SOT-23-6L",
+      "critical_params": "Low-capacitance ESD protection for two data lines + VBUS clamp; line capacitance 3.5 pF max, 0.015 pF matching (per ST); V_RWM 5 V class; flow-through pinout",
+      "function_module": "USB interface protection",
+      "role": "Clamps ESD/surge on USB D+/D- and VBUS at the connector entry; placed directly between J1 and U1 so transient current returns to GND locally through pin 2 and C4 on VBUS_RAW.",
+      "inputs": "USB_DP on pins 1 and 6 (I/O1), USB_DM on pins 3 and 4 (I/O2), VBUS_RAW on pin 5, GND on pin 2",
+      "outputs": "Protected USB_DP/USB_DM continue to U1 pins 5/6; VBUS clamp at VBUS_RAW",
+      "must_be_near": "J1 USB pins and VBUS entry; C4 100 nF on pin 5; GND pin 2 with short vias to L2 GND; no long branches on D+/D-",
+      "must_avoid": "Placing after long traces/inductors/branches; large capacitance alternatives on the USB pair; blocking the J1 plug envelope; splitting GND under U4",
+      "risk": "ESD layout-sensitive; flow-through orientation must keep D+ pair on pins 1/6 and D- on 3/4; VBUS pin tied before fuse (connector side)",
+      "region": "USB interface zone (between J1 and U1)",
+      "x_mm": 10.8,
+      "y_mm": 8.0,
+      "orientation": "flow-through along +X: D+ enters pin 1 and exits pin 6; D- enters pin 3 and exits pin 4; pin 5/C4 toward VBUS_RAW; pin 2 GND toward L2 vias",
+      "thermal_shield_test_service": "C4 100 nF close to pin 5/GND; 2+ GND vias close to pin 2; test via downstream TP only (no USB stub test point)",
+      "basis": "ST USBLC6-2 datasheet DS4260; emi_emc_esd.md; connector_mechanical_design.md",
+      "error_consequence": "Far TVS/long return raises residual ESD voltage and can destroy U1; swapped D+/D- or wrong I/O pins breaks USB; long branches degrade eye diagram/EMI.",
+      "in_bom": true,
+      "external": false,
+      "interface": false,
+      "lcsc_part_no": "C7519",
+      "lcsc_note": "候选：ST USBLC6-2SC6 SOT-23-6（OSHWHUB BOM/立创检索交叉核对 2026-12-18；下单前实时核对）",
+      "footprint_source": "EDA/立创库 SOT-23-6 候选（SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BL）；按 ST 数据手册封装图核对",
+      "footprint_status": "待库审核"
+    },
+    {
+      "ref": "F1",
+      "name": "Resettable PPTC fuse",
+      "mpn": "TBD: 0.5 A hold / 1 A trip / >= 6 V rated, 0805",
+      "package": "0805",
+      "critical_params": "Hold 0.5 A, trip 1 A class, rated voltage >= 6 V, low DCR, 0805",
+      "function_module": "Power input protection",
+      "role": "Limits sustained overcurrent from USB VBUS into the LDO/U1/J2 3V3 rail; protects against short circuits and limits fault energy. It does not replace the host's current limit.",
+      "inputs": "VBUS_RAW from J1 and U4.5/C4 node on pin 1",
+      "outputs": "5V_FUSED on pin 2 to U2 VIN/EN/C5 and TP3",
+      "must_be_near": "J1 VBUS entry/U4/C4 node, C5/U2 VIN, with wide 5 V copper path; keep away from heat sources so PPTC does not nuisance-trip",
+      "must_avoid": "Heat sources/LDO/high ambient; placing after long thin traces; using lower voltage/current rated part; high series resistance",
+      "risk": "PPTC trip current depends on ambient/temp; hold/trip tolerance; board-level short at J2 3V3 must be limited by this fuse plus LDO current limit",
+      "region": "Power entry zone",
+      "x_mm": 11.6,
+      "y_mm": 4.8,
+      "orientation": "horizontal along VBUS_RAW -> 5V_FUSED path; pin 1 toward J1/U4, pin 2 toward C5/U2",
+      "thermal_shield_test_service": "Wide trace/pads; TP2 (VBUS_RAW) and TP3 (5V_FUSED) allow voltage-drop/fuse diagnostics; accessible top-side",
+      "basis": "Power entry protection practice; chip_protection/EMI reference (emi_emc_esd.md); project budget <= 70 mA continuous",
+      "error_consequence": "Omitted fuse leaves short circuit unprotected; high-DCR/under-rated PPTC causes voltage drop/nuisance trip; heat coupling causes false trips.",
+      "in_bom": true,
+      "external": false,
+      "interface": false,
+      "lcsc_part_no": "待核验（LCSC PPTC 0.5A hold/1A trip/≥6V 0805 选型）",
+      "lcsc_note": "需在立创商城选定具体 PPTC 型号/C 编号；核对保持/动作电流、耐压、DCR、0805",
+      "footprint_source": "EDA/立创 0805 封装候选；按选定 PPTC 数据手册核对",
+      "footprint_status": "待核验"
+    },
+    {
+      "ref": "D1",
+      "name": "Green LED, 0603",
+      "mpn": "TBD: green LED, Vf approx 2.0-2.2 V at 1.2 mA, 0603",
+      "package": "0603",
+      "critical_params": "Green LED, Vf approx 2.0-2.2 V, If nominal ~1.2 mA via R4 1 kOhm, 20 mA max class",
+      "function_module": "Status indication",
+      "role": "Power-on indicator showing 3V3 rail is present; current set by R4 1 kOhm from 3V3 through LED_A to GND.",
+      "inputs": "3V3 through R4 into anode LED_A",
+      "outputs": "Light visible at top edge; cathode to GND",
+      "must_be_near": "R4 1 kOhm; top edge visible zone; away from connectors/cables/high components",
+      "must_avoid": "Under connectors/shield/heatsink; near heat sources; tight against board edge/depanel stress; near high-voltage (none here)",
+      "risk": "Polarity (anode/cathode); human-observable position; light pipe/cutout TBD with enclosure Q3",
+      "region": "Top edge indicator zone",
+      "x_mm": 18.2,
+      "y_mm": 14.4,
+      "orientation": "anode toward R4 (pin 1 = LED_A), cathode (pin 2) to GND; visible from top side",
+      "thermal_shield_test_service": "Top-side visible; test point TP4 confirms 3V3; 1 kOhm keeps current low and avoids loading",
+      "basis": "Component_placement.md; interface_planning.md; LED indicator guidance",
+      "error_consequence": "Reverse polarity/LED not visible = no status indication; excessive current/wrong resistor stresses LED/3V3; blocked LED wastes indicator function.",
+      "in_bom": true,
+      "external": true,
+      "interface": true,
+      "lcsc_part_no": "待核验（LCSC 绿色 LED 0603 选型）",
+      "lcsc_note": "需在立创商城选定具体绿色 LED/C 编号；核对 Vf/亮度/极性/0603",
+      "footprint_source": "EDA/立创 LED 0603 封装候选；按选定 LED 数据手册核对极性与焊盘",
+      "footprint_status": "待核验"
+    },
+    {
+      "ref": "R1",
+      "name": "CC1 pull-down resistor 5.1 kOhm 1%",
+      "mpn": "5.1 kOhm 1% 0603",
+      "package": "0603",
+      "critical_params": "5.1 kOhm +/-1%, 0603",
+      "function_module": "USB Type-C sink configuration",
+      "role": "Rd pull-down on CC1 (A5) so a USB-C source detects a sink and supplies default 5 V VBUS.",
+      "inputs": "CC1 from J1.A5",
+      "outputs": "GND",
+      "must_be_near": "J1.A5/CC1 pin, short trace and close GND via",
+      "must_avoid": "Shared with CC2; long stubs/caps/PD loading; high-current/noisy ground",
+      "risk": "CC1/CC2 must be independent; 5.1 kOhm value/tolerance per Type-C sink; ESD handling near exposed CC pin",
+      "region": "USB interface zone",
+      "x_mm": 9.2,
+      "y_mm": 6.2,
+      "orientation": "vertical/horizontal short connection CC1 -> R1 -> GND via; body clear of J1 plug envelope",
+      "thermal_shield_test_service": "Short CC trace; GND via close; no test stub on CC1",
+      "basis": "USB Type-C Cable and Connector Specification sink Rd",
+      "error_consequence": "Shared 5.1 kOhm or wrong value prevents source detection/5 V; long CC trace/noisy return can cause detection issues.",
+      "in_bom": true,
+      "external": false,
+      "interface": false,
+      "lcsc_part_no": "C23186",
+      "lcsc_note": "候选：UNI-ROYAL 0603WAF5101T5E 5.1kΩ ±1% 0603（OSHWHUB BOM 检索 2026-12-18；下单前实时核对）",
+      "footprint_source": "EDA/立创 R0603 候选；按厂商封装图核对",
+      "footprint_status": "待库审核"
+    },
+    {
+      "ref": "R2",
+      "name": "CC2 pull-down resistor 5.1 kOhm 1%",
+      "mpn": "5.1 kOhm 1% 0603",
+      "package": "0603",
+      "critical_params": "5.1 kOhm +/-1%, 0603",
+      "function_module": "USB Type-C sink configuration",
+      "role": "Independent Rd pull-down on CC2 (B5) for reverse-plug orientation detection and 5 V VBUS supply.",
+      "inputs": "CC2 from J1.B5",
+      "outputs": "GND",
+      "must_be_near": "J1.B5/CC2 pin, short trace/close GND via",
+      "must_avoid": "Shared with CC1; long stubs; coupling from USB D+/D- pair; noisy ground",
+      "risk": "CC1/CC2 independence; value/tolerance; ESD near exposed pin",
+      "region": "USB interface zone",
+      "x_mm": 9.2,
+      "y_mm": 10.1,
+      "orientation": "short connection CC2 -> R2 -> GND via; body clear of J1 plug envelope",
+      "thermal_shield_test_service": "Short CC trace; GND via close; no test stub on CC2",
+      "basis": "USB Type-C Cable and Connector Specification sink Rd",
+      "error_consequence": "Shorting CC1/CC2 or missing one Rd breaks reverse orientation detection/source 5 V supply.",
+      "in_bom": true,
+      "external": false,
+      "interface": false,
+      "lcsc_part_no": "C23186",
+      "lcsc_note": "候选：UNI-ROYAL 0603WAF5101T5E 5.1kΩ ±1% 0603（OSHWHUB BOM 检索 2026-12-18；下单前实时核对）",
+      "footprint_source": "EDA/立创 R0603 候选；按厂商封装图核对",
+      "footprint_status": "待库审核"
+    },
+    {
+      "ref": "R3",
+      "name": "RXD pull-up resistor 10 kOhm 1%",
+      "mpn": "10 kOhm 1% 0603",
+      "package": "0603",
+      "critical_params": "10 kOhm +/-1%, 0603",
+      "function_module": "UART idle biasing",
+      "role": "Weak pull-up on U1 RXD to 3V3 so the UART receive input stays at idle-high when J2 is not connected or floating, preventing noise-induced false start bits.",
+      "inputs": "3V3",
+      "outputs": "U1_RXD (U1 pin 3)",
+      "must_be_near": "U1 pin 3/R6 node; short to 3V3 decoupling",
+      "must_avoid": "Long stub toggling due to crosstalk; 5 V rail",
+      "risk": "Adds 0.33 mA when target drives low; must not overpower target TX driver",
+      "region": "Core/UART zone",
+      "x_mm": 28.4,
+      "y_mm": 10.6,
+      "orientation": "short 3V3 -> R3 -> U1_RXD near pin 3, away from H2 keepout",
+      "thermal_shield_test_service": "Accessible top-side; test via J2.4/TP4",
+      "basis": "UART idle-high practice; CH340C RXD behavior; interface_planning.md",
+      "error_consequence": "Floating RXD picks up noise and generates garbage bytes; pull-up to 5 V exceeds 3.3 V domain.",
+      "in_bom": true,
+      "external": false,
+      "interface": false,
+      "lcsc_part_no": "C25804",
+      "lcsc_note": "候选：UNI-ROYAL 0603WAF1002T5E 10kΩ ±1% 0603（OSHWHUB BOM 检索 2026-12-18；下单前实时核对）",
+      "footprint_source": "EDA/立创 R0603 候选；按厂商封装图核对",
+      "footprint_status": "待库审核"
+    },
+    {
+      "ref": "R4",
+      "name": "LED series resistor 1 kOhm 1%",
+      "mpn": "1 kOhm 1% 0603",
+      "package": "0603",
+      "critical_params": "1 kOhm +/-1%, 0603, ~1.2 mA LED current at 3.3 V",
+      "function_module": "Status indication",
+      "role": "Limits current through D1 power LED.",
+      "inputs": "3V3",
+      "outputs": "LED_A (D1 anode)",
+      "must_be_near": "D1; top edge",
+      "must_avoid": "Heat sources; long trace loop to LED",
+      "risk": "LED brightness vs current; resistor power ~1.4 mW",
+      "region": "Top edge indicator zone",
+      "x_mm": 21.4,
+      "y_mm": 14.4,
+      "orientation": "3V3 -> R4 -> LED_A -> D1",
+      "thermal_shield_test_service": "Visible top edge; small 0603 easy rework",
+      "basis": "LED current calculation; component_placement.md",
+      "error_consequence": "Wrong value causes too dim/overcurrent LED; open circuit loses power indication.",
+      "in_bom": true,
+      "external": false,
+      "interface": false,
+      "lcsc_part_no": "待核验（LCSC 1kΩ ±1% 0603 选型）",
+      "lcsc_note": "需在立创商城选定具体 1kΩ ±1% 0603 料号/C 编号并核对库存",
+      "footprint_source": "EDA/立创 R0603 候选；按厂商封装图核对",
+      "footprint_status": "待库审核"
+    },
+    {
+      "ref": "R5",
+      "name": "TXD series resistor 22 Ohm 1%",
+      "mpn": "22 Ohm 1% 0603",
+      "package": "0603",
+      "critical_params": "22 Ohm +/-1%, 0603",
+      "function_module": "UART signal conditioning/protection",
+      "role": "Source series resistor on U1 TXD output to damp fast-edge ringing on the 3.3 V header trace and limit current into an accidentally shorted external pin.",
+      "inputs": "U1_TXD (U1 pin 2)",
+      "outputs": "TXD_HDR (J2 pin 3)",
+      "must_be_near": "U1 pin 2/J2.3 path; near source side",
+      "must_avoid": "Long branching before/after resistor; noisy/parallel high-current traces",
+      "risk": "Value affects UART edge at 2 Mbps; 22 Ohm is chosen for short 3.3 V CMOS UART; verify edge at max baud",
+      "region": "Core/UART zone",
+      "x_mm": 32.0,
+      "y_mm": 6.8,
+      "orientation": "U1_TXD -> R5 -> TXD_HDR -> J2.3",
+      "thermal_shield_test_service": "Top-side accessible; probe at J2.3",
+      "basis": "UART signal integrity practice; project UART <= 2 Mbps assumption",
+      "error_consequence": "Without series R, overshoot/ringing/EMI; wrong connection prevents TX; too large R slows edges at 2 Mbps.",
+      "in_bom": true,
+      "external": false,
+      "interface": false,
+      "lcsc_part_no": "C2930077",
+      "lcsc_note": "候选：FOJAN FRC0603F22R0TS 22Ω ±1% 0603（OSHWHUB BOM 检索 2026-12-18；下单前实时核对）",
+      "footprint_source": "EDA/立创 R0603 候选；按厂商封装图核对",
+      "footprint_status": "待库审核"
+    },
+    {
+      "ref": "R6",
+      "name": "RXD series resistor 22 Ohm 1%",
+      "mpn": "22 Ohm 1% 0603",
+      "package": "0603",
+      "critical_params": "22 Ohm +/-1%, 0603",
+      "function_module": "UART signal conditioning/protection",
+      "role": "Series resistor between U1 RXD node (with R3 pull-up) and J2.4, reducing ringing and limiting fault current; R3 is on the U1 side so RXD stays biased high.",
+      "inputs": "U1_RXD (U1 pin 3, R3 pull-up)",
+      "outputs": "RXD_HDR (J2 pin 4)",
+      "must_be_near": "U1 pin 3/R3 node and J2.4 path",
+      "must_avoid": "Crosstalk from TXD/LED/long parallel runs; stub branches",
+      "risk": "Value/placement with R3; UART <= 2 Mbps; target must be 3.3 V TTL",
+      "region": "Core/UART zone",
+      "x_mm": 32.0,
+      "y_mm": 9.2,
+      "orientation": "U1_RXD/R3 node -> R6 -> RXD_HDR -> J2.4",
+      "thermal_shield_test_service": "Top-side accessible; probe at J2.4",
+      "basis": "UART signal integrity practice; project UART <= 2 Mbps assumption",
+      "error_consequence": "Missing/wrong series R degrades edges/EMI; placing R3 on header side leaves U1 RXD floating when unplugged.",
+      "in_bom": true,
+      "external": false,
+      "interface": false,
+      "lcsc_part_no": "C2930077",
+      "lcsc_note": "候选：FOJAN FRC0603F22R0TS 22Ω ±1% 0603（OSHWHUB BOM 检索 2026-12-18；下单前实时核对）",
+      "footprint_source": "EDA/立创 R0603 候选；按厂商封装图核对",
+      "footprint_status": "待库审核"
+    },
+    {
+      "ref": "C1",
+      "name": "Decoupling capacitor 100 nF 16 V X7R",
+      "mpn": "100 nF 16 V X7R 0603",
+      "package": "0603",
+      "critical_params": "100 nF, 16 V, X7R, 0603",
+      "function_module": "U1 decoupling",
+      "role": "Local high-frequency decoupling for U1 VCC pin 16; shortest loop to L2 GND.",
+      "inputs": "3V3",
+      "outputs": "GND",
+      "must_be_near": "U1 pin 16 (<~1.5 mm order placement target) and GND via close to pad",
+      "must_avoid": "Far-side placement, shared long via/trace, noisy/high-current ground",
+      "risk": "Mounting loop inductance dominates; effective capacitance under DC bias/temperature; keep ground via close",
+      "region": "Core zone (U1 pin 16)",
+      "x_mm": 28.5,
+      "y_mm": 5.2,
+      "orientation": "pin 1 to 3V3/U1 pin16 network, pin 2 to GND via at pad",
+      "thermal_shield_test_service": "Close to U1 pin 16; accessible top-side rework",
+      "basis": "CH340C datasheet VCC 0.1 uF decoupling; capacitor_decoupling.md",
+      "error_consequence": "Long loop defeats decoupling; USB/UART transients cause VCC noise, enumeration/communication errors, EMI.",
+      "in_bom": true,
+      "external": false,
+      "interface": false,
+      "lcsc_part_no": "C1591",
+      "lcsc_note": "候选：SAMSUNG CL10B104KB8NNNC 100nF 0603（OSHWHUB BOM 检索 2026-12-18；耐压/介质/参数需实时核对，须满足 ≥16V X7R）",
+      "footprint_source": "EDA/立创 C0603 候选；按厂商封装图核对",
+      "footprint_status": "待库审核"
+    },
+    {
+      "ref": "C2",
+      "name": "Decoupling capacitor 100 nF 16 V X7R",
+      "mpn": "100 nF 16 V X7R 0603",
+      "package": "0603",
+      "critical_params": "100 nF, 16 V, X7R, 0603",
+      "function_module": "U1 decoupling",
+      "role": "Local decoupling for U1 V3 pin 4 (tied to 3V3 in 3.3 V mode) close to the pin.",
+      "inputs": "3V3",
+      "outputs": "GND",
+      "must_be_near": "U1 pin 4 and close GND via",
+      "must_avoid": "Long shared trace, far ground, heat sources",
+      "risk": "Mounting loop inductance; V3 must be tied to 3V3 at pin 4 per CH340 3.3 V mode",
+      "region": "Core zone (U1 pin 4)",
+      "x_mm": 25.2,
+      "y_mm": 11.2,
+      "orientation": "pin 1 to 3V3/U1 pin4 network, pin 2 to GND via",
+      "thermal_shield_test_service": "Close to U1 pin 4; accessible rework",
+      "basis": "CH340C datasheet V3 connection/decoupling at 3.3 V; capacitor_decoupling.md",
+      "error_consequence": "Missing V3 tie/cap causes unstable USB transceiver; long loop increases noise/EMI.",
+      "in_bom": true,
+      "external": false,
+      "interface": false,
+      "lcsc_part_no": "C1591",
+      "lcsc_note": "候选：SAMSUNG CL10B104KB8NNNC 100nF 0603（OSHWHUB BOM 检索 2026-12-18；耐压/介质/参数需实时核对，须满足 ≥16V X7R）",
+      "footprint_source": "EDA/立创 C0603 候选；按厂商封装图核对",
+      "footprint_status": "待库审核"
+    },
+    {
+      "ref": "C3",
+      "name": "3V3 bulk capacitor 4.7 uF 10 V X7R",
+      "mpn": "4.7 uF 10 V X7R 0805",
+      "package": "0805",
+      "critical_params": "4.7 uF nominal, 10 V, X7R, 0805; effective capacitance derated by DC bias/temperature",
+      "function_module": "3V3 rail bulk/energy storage",
+      "role": "Local 3V3 bulk capacitance supporting U1/J2 load transients and complementing 100 nF pin decoupling and 1 uF LDO output capacitor.",
+      "inputs": "3V3",
+      "outputs": "GND",
+      "must_be_near": "U2 VOUT (after C6) / U1 3V3 distribution; close GND vias",
+      "must_avoid": "Heat sources (LDO/other), long thin trace to ground, relying on it alone for pin-level decoupling",
+      "risk": "DC bias reduces effective capacitance; X7R temperature/aging; loop ESL; manual effective-C check required",
+      "region": "Power/core boundary",
+      "x_mm": 23.2,
+      "y_mm": 4.3,
+      "orientation": "3V3 pour to pin 1, GND via at pin 2",
+      "thermal_shield_test_service": "Bulk storage near 3V3 entry; accessible top-side",
+      "basis": "capacitor_decoupling.md; AP2112K 1 uF stable output plus bulk; project 3V3 budget <= 70 mA",
+      "error_consequence": "Only 100 nF/1 uF without bulk reduces transient margin; ignoring DC bias overstates capacitance.",
+      "in_bom": true,
+      "external": false,
+      "interface": false,
+      "lcsc_part_no": "待核验（LCSC 4.7µF ≥10V X7R 0805 选型）",
+      "lcsc_note": "需在立创商城选定具体 4.7µF/0805 料号/C 编号；核对耐压、介质、DC bias、纹波",
+      "footprint_source": "EDA/立创 0805 候选；按厂商封装图核对",
+      "footprint_status": "待库审核"
+    },
+    {
+      "ref": "C4",
+      "name": "VBUS bypass capacitor 100 nF 16 V X7R",
+      "mpn": "100 nF 16 V X7R 0603",
+      "package": "0603",
+      "critical_params": "100 nF, 16 V, X7R, 0603",
+      "function_module": "USB VBUS protection decoupling",
+      "role": "Local VBUS decoupling at U4 pin 5/connector side; supports the rail clamp and ESD transient path per USBLC6 application layout.",
+      "inputs": "VBUS_RAW",
+      "outputs": "GND",
+      "must_be_near": "U4 pin 5 and its GND via; close to J1 VBUS entry",
+      "must_avoid": "Far side of F1, long trace, shared high-inductance ground",
+      "risk": "ESD loop inductance; 5 V rail transients; capacitor voltage rating 16 V > 5 V",
+      "region": "USB interface zone",
+      "x_mm": 11.0,
+      "y_mm": 11.3,
+      "orientation": "pin 1 VBUS_RAW (U4.5), pin 2 GND via close",
+      "thermal_shield_test_service": "Close to U4 pin 5; accessible rework",
+      "basis": "ST USBLC6-2 application layout (VBUS decoupling); emi_emc_esd.md",
+      "error_consequence": "Missing/far C4 weakens VBUS ESD clamp and local transient bypass; long loop increases residual voltage.",
+      "in_bom": true,
+      "external": false,
+      "interface": false,
+      "lcsc_part_no": "C1591",
+      "lcsc_note": "候选：SAMSUNG CL10B104KB8NNNC 100nF 0603（OSHWHUB BOM 检索 2026-12-18；耐压/介质/参数需实时核对，须满足 ≥16V X7R）",
+      "footprint_source": "EDA/立创 C0603 候选；按厂商封装图核对",
+      "footprint_status": "待库审核"
+    },
+    {
+      "ref": "C5",
+      "name": "LDO input capacitor 1 uF 16 V X7R",
+      "mpn": "1 uF 16 V X7R 0603",
+      "package": "0603",
+      "critical_params": "1 uF, 16 V, X7R, 0603",
+      "function_module": "LDO input decoupling",
+      "role": "Input bypass for AP2112K VIN pin 1/EN pin 3 and local 5V_FUSED support; close to LDO GND pin.",
+      "inputs": "5V_FUSED",
+      "outputs": "GND",
+      "must_be_near": "U2 pin 1 (VIN) and pin 2 (GND); after F1 with short wide trace",
+      "must_avoid": "Long trace from F1/U2; noisy ground; heat sources",
+      "risk": "Input transients/inductance; 16 V rating for 5 V rail; effective C under bias",
+      "region": "Power zone",
+      "x_mm": 15.0,
+      "y_mm": 6.0,
+      "orientation": "pin 1 to 5V_FUSED/U2.1, pin 2 to GND via at pad",
+      "thermal_shield_test_service": "Adjacent to U2 pin 1; accessible",
+      "basis": "AP2112K datasheet input capacitor recommendation; capacitor_decoupling.md",
+      "error_consequence": "Long input loop can cause LDO instability/ringing with cable inductance; poor transient response.",
+      "in_bom": true,
+      "external": false,
+      "interface": false,
+      "lcsc_part_no": "待核验（LCSC 1µF ≥16V X7R 0603 选型）",
+      "lcsc_note": "需在立创商城选定具体 1µF/0603 料号/C 编号；核对耐压、介质、DC bias、库存",
+      "footprint_source": "EDA/立创 0603 候选；按厂商封装图核对",
+      "footprint_status": "待库审核"
+    },
+    {
+      "ref": "C6",
+      "name": "LDO output capacitor 1 uF 16 V X7R",
+      "mpn": "1 uF 16 V X7R 0603",
+      "package": "0603",
+      "critical_params": "1 uF, 16 V, X7R, 0603; 1.0 uF ceramic stable per AP2112K datasheet",
+      "function_module": "LDO output decoupling/stability",
+      "role": "Output capacitor at AP2112K VOUT pin 5; supports control-loop stability and transient response per datasheet, placed immediately at pin 5/GND.",
+      "inputs": "3V3 (U2 pin 5)",
+      "outputs": "GND",
+      "must_be_near": "U2 pin 5 and pin 2; before long 3V3 distribution / C3",
+      "must_avoid": "Long trace/inductance from VOUT; heat; shared far ground",
+      "risk": "LDO stability/ESR/effective C; DC bias; layout loop",
+      "region": "Power zone",
+      "x_mm": 19.9,
+      "y_mm": 4.3,
+      "orientation": "pin 1 to 3V3/U2.5, pin 2 to GND via at pad",
+      "thermal_shield_test_service": "Adjacent to U2 pin 5; accessible",
+      "basis": "AP2112K datasheet 1.0 uF output capacitor requirement; capacitor_decoupling.md",
+      "error_consequence": "Far/incorrect output cap causes LDO oscillation or transient droop; missing stability margin.",
+      "in_bom": true,
+      "external": false,
+      "interface": false,
+      "lcsc_part_no": "待核验（LCSC 1µF ≥16V X7R 0603 选型）",
+      "lcsc_note": "需在立创商城选定具体 1µF/0603 料号/C 编号；核对耐压、介质、DC bias、库存",
+      "footprint_source": "EDA/立创 0603 候选；按厂商封装图核对",
+      "footprint_status": "待库审核"
+    },
+    {
+      "ref": "TP1",
+      "name": "Test point GND",
+      "mpn": "PCB test pad (not BOM)",
+      "package": "1.2 mm round SMD test pad on L1",
+      "critical_params": "Ground reference for probe/measurement",
+      "function_module": "Test/debug",
+      "role": "Ground spring/probe reference near power test points.",
+      "inputs": "GND",
+      "outputs": "Measurement access",
+      "must_be_near": "TP2-TP4; bottom edge accessible",
+      "must_avoid": "High-voltage (none), connector plug envelope, depanel/edge stress",
+      "risk": "Probe accessibility; no high-speed stub",
+      "region": "Bottom test row",
+      "x_mm": 14.5,
+      "y_mm": 1.7,
+      "orientation": "round top-layer pad, exposed, silk label TP1 GND",
+      "thermal_shield_test_service": "Test point; bottom edge accessible from service side",
+      "basis": "DFT/test point practice; interface_planning.md",
+      "error_consequence": "No nearby ground point yields noisy measurements/cannot probe safely.",
+      "in_bom": false,
+      "external": false,
+      "interface": true,
+      "lcsc_part_no": null,
+      "lcsc_note": "非 BOM（PCB 焊盘/机械特征，不采购）",
+      "footprint_source": "按结构/PCB 工程图定义",
+      "footprint_status": "N/A（非采购封装）"
+    },
+    {
+      "ref": "TP2",
+      "name": "Test point VBUS_RAW",
+      "mpn": "PCB test pad (not BOM)",
+      "package": "1.2 mm round SMD test pad on L1",
+      "critical_params": "5 V connector-side node",
+      "function_module": "Test/debug",
+      "role": "Verify USB VBUS arrival before fuse and C4 bypass.",
+      "inputs": "VBUS_RAW",
+      "outputs": "Measurement access",
+      "must_be_near": "TP1; bottom edge; not under J1/J2",
+      "must_avoid": "Connector/cable envelope, edge stress, long stub to USB pair",
+      "risk": "Probe short to adjacent pad; 5 V only",
+      "region": "Bottom test row",
+      "x_mm": 17.5,
+      "y_mm": 1.7,
+      "orientation": "round top-layer pad, silk label TP2 VBUS_RAW",
+      "thermal_shield_test_service": "Test point with GND TP1 nearby",
+      "basis": "DFT/power measurement; interface_planning.md",
+      "error_consequence": "Cannot diagnose connector/ESD/fuse input voltage; probing without ground increases measurement error.",
+      "in_bom": false,
+      "external": false,
+      "interface": false,
+      "lcsc_part_no": null,
+      "lcsc_note": "非 BOM（PCB 焊盘/机械特征，不采购）",
+      "footprint_source": "按结构/PCB 工程图定义",
+      "footprint_status": "N/A（非采购封装）"
+    },
+    {
+      "ref": "TP3",
+      "name": "Test point 5V_FUSED",
+      "mpn": "PCB test pad (not BOM)",
+      "package": "1.2 mm round SMD test pad on L1",
+      "critical_params": "5 V post-fuse node",
+      "function_module": "Test/debug",
+      "role": "Verify fuse voltage drop and LDO input presence.",
+      "inputs": "5V_FUSED",
+      "outputs": "Measurement access",
+      "must_be_near": "TP1; bottom edge",
+      "must_avoid": "Connector/cable envelope, edge stress",
+      "risk": "Probe short; 5 V only",
+      "region": "Bottom test row",
+      "x_mm": 20.5,
+      "y_mm": 1.7,
+      "orientation": "round top-layer pad, silk label TP3 5V_FUSED",
+      "thermal_shield_test_service": "Test point with GND TP1 nearby",
+      "basis": "DFT/power measurement; interface_planning.md",
+      "error_consequence": "Cannot distinguish fuse trip/drop from connector/VBUS problem.",
+      "in_bom": false,
+      "external": false,
+      "interface": false,
+      "lcsc_part_no": null,
+      "lcsc_note": "非 BOM（PCB 焊盘/机械特征，不采购）",
+      "footprint_source": "按结构/PCB 工程图定义",
+      "footprint_status": "N/A（非采购封装）"
+    },
+    {
+      "ref": "TP4",
+      "name": "Test point 3V3",
+      "mpn": "PCB test pad (not BOM)",
+      "package": "1.2 mm round SMD test pad on L1",
+      "critical_params": "3.3 V regulated rail",
+      "function_module": "Test/debug",
+      "role": "Verify 3.3 V rail, ripple and J2 pin 2 supply.",
+      "inputs": "3V3",
+      "outputs": "Measurement access",
+      "must_be_near": "TP1; bottom edge; near U2/U1 load side",
+      "must_avoid": "Connector/cable envelope, edge stress, high-current loop",
+      "risk": "Probe short to adjacent pads; 3.3 V only",
+      "region": "Bottom test row",
+      "x_mm": 23.5,
+      "y_mm": 1.7,
+      "orientation": "round top-layer pad, silk label TP4 3V3",
+      "thermal_shield_test_service": "Test point with GND TP1 nearby; no test points on USB D+/D-",
+      "basis": "DFT/power measurement; interface_planning.md",
+      "error_consequence": "No direct 3.3 V verification/ripple measurement; probing USB pair with stub would hurt SI.",
+      "in_bom": false,
+      "external": false,
+      "interface": false,
+      "lcsc_part_no": null,
+      "lcsc_note": "非 BOM（PCB 焊盘/机械特征，不采购）",
+      "footprint_source": "按结构/PCB 工程图定义",
+      "footprint_status": "N/A（非采购封装）"
+    },
+    {
+      "ref": "H1",
+      "name": "Mounting hole (NPTH)",
+      "mpn": "PCB feature (not BOM)",
+      "package": "NPTH 2.2 mm, keepout radius 2.1 mm from center",
+      "critical_params": "M2 screw clearance, non-plated",
+      "function_module": "Mechanical mounting",
+      "role": "Mechanical fixing/support hole; non-plated and isolated from copper per keepout.",
+      "inputs": "Mechanical screw/standoff (external)",
+      "outputs": "Mechanical support",
+      "must_be_near": "Board corner/edge region, structural support per enclosure",
+      "must_avoid": "Traces/copper/parts within keepout; connector plug envelope; high-stress/edge cracks",
+      "risk": "Mechanical screw head/standoff interference; copper creepage (none HV here); board crack if too close to edge",
+      "region": "Right-lower mechanical zone",
+      "x_mm": 31.5,
+      "y_mm": 2.8,
+      "orientation": "NPTH; keepout radius 2.1 mm around center; confirm screw head/standoff diameter with structure",
+      "thermal_shield_test_service": "No copper/test; keepout in DRC; accessible for M2 screw",
+      "basis": "Project mechanical assumption (Q4 enclosure/standoff TBD)",
+      "error_consequence": "Copper too close to screw/hole causes damage/short; placing parts inside keepout/plug envelope causes assembly conflict.",
+      "in_bom": false,
+      "external": false,
+      "interface": false,
+      "lcsc_part_no": null,
+      "lcsc_note": "非 BOM（PCB 焊盘/机械特征，不采购）",
+      "footprint_source": "按结构/PCB 工程图定义",
+      "footprint_status": "N/A（非采购封装）"
+    },
+    {
+      "ref": "H2",
+      "name": "Mounting hole (NPTH)",
+      "mpn": "PCB feature (not BOM)",
+      "package": "NPTH 2.2 mm, keepout radius 2.1 mm from center",
+      "critical_params": "M2 screw clearance, non-plated",
+      "function_module": "Mechanical mounting",
+      "role": "Second mechanical fixing/support hole; NPTH isolated from copper.",
+      "inputs": "Mechanical screw/standoff (external)",
+      "outputs": "Mechanical support",
+      "must_be_near": "Right-upper/edge region per enclosure",
+      "must_avoid": "Traces/copper/parts within keepout; J2 plug envelope; H2 keepout must not intersect R5/R6/R3/C2",
+      "risk": "Screw head interference; keepout overlap with nearby parts; edge crack",
+      "region": "Right-upper mechanical zone",
+      "x_mm": 31.5,
+      "y_mm": 13.2,
+      "orientation": "NPTH; keepout radius 2.1 mm around center; confirm with structure",
+      "thermal_shield_test_service": "No copper/test; keepout in DRC",
+      "basis": "Project mechanical assumption (Q4 enclosure/standoff TBD)",
+      "error_consequence": "Copper/part inside keepout collides with screw/standoff; assembly/mounting failure.",
+      "in_bom": false,
+      "external": false,
+      "interface": false,
+      "lcsc_part_no": null,
+      "lcsc_note": "非 BOM（PCB 焊盘/机械特征，不采购）",
+      "footprint_source": "按结构/PCB 工程图定义",
+      "footprint_status": "N/A（非采购封装）"
+    }
+  ],
+  "interfaces": [
+    {
+      "ref": "J1",
+      "name": "USB-C 5 V power + USB 2.0 data (sink)",
+      "type": "External user connector",
+      "purpose": "Connect to USB-C host/charger/cable for 5 V bus power and USB 2.0 Full Speed data with a host PC.",
+      "direction": "VBUS input; D+/D- bidirectional; CC1/CC2 input/detection; GND/shield",
+      "connects_to": "USB-C host port or USB-C to USB-C/A cable; cable VBUS/D+/D-/GND and CC.",
+      "external_contact": true,
+      "edge": "left",
+      "orientation": "Mating face toward left board edge (-X); plug inserted from left; cable exits left.",
+      "cable_space": "Cable bend/strain relief outside left edge; confirm enclosure cutout, cable bend radius and strain relief with structure; keep-out for plug overmold/fingers.",
+      "protection": "U4 USBLC6-2SC6 at entry (D+ pins 1/6, D- pins 3/4, VBUS pin 5, GND pin 2, C4 100 nF); F1 PPTC 0.5 A hold after VBUS node; no PD/high-voltage; R1/R2 independent 5.1 kOhm CC1/CC2.",
+      "mechanical": "16P SMD receptacle with shield/fixed pads; pad geometry per vendor drawing; cutout/overhang TBD Q1; no tall parts in plug envelope.",
+      "shield_ground": "Shield/fixed pads tied to L2 GND with multiple short vias; plastic enclosure, no PE; ESD return local at connector.",
+      "silkscreen": "USB-C 5V IN near connector, pin/polarity/functions as space allows; shield/fixed pad pin 1 marking per drawing; voltage/current warning if required.",
+      "collision_check": "Check 3D vs H1/H2, LED, test points, J2 cable exit and enclosure wall; no adjacent connector collision (only J1 on left edge).",
+      "rationale": "External user connector must be edge-accessible; ESD/protection at entry; 16P chosen for USB2-only sink cost/simplicity; matches Type-C sink CC rule.",
+      "tbd": "Q1 exact connector MPN/footprint, overhang, enclosure cutout; Q2 16P vs 24P final; impedance/TDR after fab stackup."
+    },
+    {
+      "ref": "J2",
+      "name": "3.3 V UART service header",
+      "type": "External wiring/service header",
+      "purpose": "Connect a 3.3 V TTL UART target MCU or test fixture for debug/production test/repair; provides GND, 3V3 output (<=45 mA), board TXD, board RXD.",
+      "direction": "Pin 1 GND (reference), pin 2 3V3 output, pin 3 TXD output (board -> target RXD), pin 4 RXD input (target TXD -> board).",
+      "connects_to": "3.3 V TTL UART of target board or USB-UART adapter/fixture; GND common required; TX/RX cross-connected.",
+      "external_contact": true,
+      "edge": "right",
+      "orientation": "Pin row at X=36.5 mm along Y: pin1 Y=4.19 (bottom), pin2 6.73, pin3 9.27, pin4 11.81; plug direction +X, cable exits right.",
+      "cable_space": "Dupont/fixture plug to the right; check connector/overmold width and wire bend at right edge; header is internal/service-only in base enclosure (no cutout unless Q2 changes).",
+      "protection": "R5/R6 22 Ohm series, R3 10 kOhm RXD pull-up; 3V3 pin shares LDO current limit/PPTC; no dedicated ESD array in base BOM because internal/service-only; add low-cap ESD array near J2 if field-accessible.",
+      "mechanical": "THT 1x4 2.54 mm straight header, pin 1 square pad; keep plug envelope clear of H1/H2, C2, R3/R5/R6 and top/bottom board edges; confirm THT/wave or hand-solder process with assembly.",
+      "shield_ground": "Pin 1 GND with short return to L2 GND; no shield shell (unshielded header); keep GND pin adjacent to 3V3 pin.",
+      "silkscreen": "Pin labels beside header: 1 GND, 2 3V3, 3 TXD, 4 RXD; '3.3V TTL ONLY' warning; board TXD -> target RXD note.",
+      "collision_check": "3D check plug/dupont housing vs H1 (Y=2.8) and H2 (Y=13.2) keepouts and enclosure wall; R5/R6/R3/C2 stay outside H2 keepout; cable exit right.",
+      "rationale": "Service/debug interface with external wiring placed on right board edge for access; opposite J1 to separate USB/cable directions; series/pull-up only since not user-accessible in base concept.",
+      "tbd": "Q2 whether J2 is field-accessible (would require ESD/backfeed review); Q3 enclosure service access; final pin1 orientation silkscreen review."
+    },
+    {
+      "ref": "D1",
+      "name": "Power LED indicator",
+      "type": "Indicator",
+      "purpose": "Show that 3V3 rail is present so user/technician can distinguish power present vs USB/data fault.",
+      "direction": "Output (visible light); driven by 3V3 through R4 1 kOhm.",
+      "connects_to": "Human observer through top enclosure window/light pipe (TBD).",
+      "external_contact": true,
+      "edge": "top",
+      "orientation": "Top edge at X=18.6 mm, Y=14.4 mm, top-side visible; R4 adjacent at X=20.8 mm.",
+      "cable_space": "Not applicable; ensure top-side view angle/light pipe clearance and no connector/cable overhang blocks it.",
+      "protection": "Series R4 1 kOhm limits current to ~1.2 mA; no ESD device (not user-touchable).",
+      "mechanical": "0603 LEDs near top edge but >=1 mm from board edge; keepout from H2 (X=31.5/Y=13.2) and J1/J2 plug envelopes; light pipe/window TBD Q3.",
+      "shield_ground": "Cathode to GND via short trace; keep LED current loop small and away from analog/RF (none).",
+      "silkscreen": "'3V3 PWR' label next to LED; polarity mark.",
+      "collision_check": "Top edge visible; check enclosure window/light pipe in 3D; not under connector/cable.",
+      "rationale": "User-observable indicator placed at top edge away from J1/J2 cable exit; R4 local.",
+      "tbd": "Q3 enclosure window/light pipe and brightness."
+    },
+    {
+      "ref": "TP1",
+      "name": "Power/service test points TP1-TP4",
+      "type": "Test points (internal/production)",
+      "purpose": "Probe GND, VBUS_RAW, 5V_FUSED, 3V3 for bring-up, production test and repair without probing fine-pitch IC pins or placing stubs on USB.",
+      "direction": "Passive measurement points (TP1 GND, TP2 VBUS_RAW, TP3 5V_FUSED, TP4 3V3).",
+      "connects_to": "Multimeter/oscilloscope probes, pogo/fixture, technician; not a cable connector.",
+      "external_contact": false,
+      "edge": "bottom",
+      "orientation": "Bottom edge row at Y=1.7 mm: TP1 X=14.5, TP2 17.5, TP3 20.5, TP4 23.5; 1.2 mm exposed round pads.",
+      "cable_space": "Not a cable interface; ensure probe tip/pogo access from bottom edge, not under connectors or keepouts; service fixture clearance.",
+      "protection": "No dedicated ESD/TVS (internal, test equipment); exposed pads 5 V/3.3 V max, SELV; no HV.",
+      "mechanical": "Keep >=1 mm from board edge/shadow of H1; no component body overlap; silkscreen labels; no test points on USB D+/D-.",
+      "shield_ground": "TP1 GND via short trace to L2 GND; place near signal/power pads for short probe ground.",
+      "silkscreen": "TP1 GND, TP2 VBUS_RAW, TP3 5V_FUSED, TP4 3V3 beside pads.",
+      "collision_check": "Check vs U2/C5/C6/C3 at Y=4.5 and H1 keepout (X=31.5/Y=2.8); clear; not under J1/J2.",
+      "rationale": "Test points on bottom edge for probe access; power-only so they do not add USB stubs; grouped with GND reference.",
+      "tbd": "Q5 production fixture/pogo pin access and enclosure service opening; TP pad finish/exposure confirm with assembly."
+    }
+  ],
+  "pinmap": [
+    {
+      "ref": "J1",
+      "pins": [
+        {
+          "pin": "A1",
+          "name": "GND",
+          "net": "GND"
+        },
+        {
+          "pin": "A4",
+          "name": "VBUS",
+          "net": "VBUS_RAW"
+        },
+        {
+          "pin": "A5",
+          "name": "CC1",
+          "net": "CC1"
+        },
+        {
+          "pin": "A6",
+          "name": "D+",
+          "net": "USB_DP"
+        },
+        {
+          "pin": "A7",
+          "name": "D-",
+          "net": "USB_DM"
+        },
+        {
+          "pin": "A8",
+          "name": "SBU1",
+          "net": "NC"
+        },
+        {
+          "pin": "A9",
+          "name": "VBUS",
+          "net": "VBUS_RAW"
+        },
+        {
+          "pin": "A12",
+          "name": "GND",
+          "net": "GND"
+        },
+        {
+          "pin": "B1",
+          "name": "GND",
+          "net": "GND"
+        },
+        {
+          "pin": "B4",
+          "name": "VBUS",
+          "net": "VBUS_RAW"
+        },
+        {
+          "pin": "B5",
+          "name": "CC2",
+          "net": "CC2"
+        },
+        {
+          "pin": "B6",
+          "name": "D+",
+          "net": "USB_DP"
+        },
+        {
+          "pin": "B7",
+          "name": "D-",
+          "net": "USB_DM"
+        },
+        {
+          "pin": "B8",
+          "name": "SBU2",
+          "net": "NC"
+        },
+        {
+          "pin": "B9",
+          "name": "VBUS",
+          "net": "VBUS_RAW"
+        },
+        {
+          "pin": "B12",
+          "name": "GND",
+          "net": "GND"
+        },
+        {
+          "pin": "SHIELD",
+          "name": "SHIELD",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "J2",
+      "pins": [
+        {
+          "pin": "1",
+          "name": "GND",
+          "net": "GND"
+        },
+        {
+          "pin": "2",
+          "name": "3V3",
+          "net": "3V3"
+        },
+        {
+          "pin": "3",
+          "name": "TXD",
+          "net": "TXD_HDR"
+        },
+        {
+          "pin": "4",
+          "name": "RXD",
+          "net": "RXD_HDR"
+        }
+      ]
+    },
+    {
+      "ref": "U1",
+      "pins": [
+        {
+          "pin": "1",
+          "name": "GND",
+          "net": "GND"
+        },
+        {
+          "pin": "2",
+          "name": "TXD",
+          "net": "U1_TXD"
+        },
+        {
+          "pin": "3",
+          "name": "RXD",
+          "net": "U1_RXD"
+        },
+        {
+          "pin": "4",
+          "name": "V3",
+          "net": "3V3"
+        },
+        {
+          "pin": "5",
+          "name": "UD+",
+          "net": "USB_DP"
+        },
+        {
+          "pin": "6",
+          "name": "UD-",
+          "net": "USB_DM"
+        },
+        {
+          "pin": "7",
+          "name": "NC",
+          "net": "NC"
+        },
+        {
+          "pin": "8",
+          "name": "NC/OUT#",
+          "net": "NC"
+        },
+        {
+          "pin": "9",
+          "name": "CTS#",
+          "net": "GND"
+        },
+        {
+          "pin": "10",
+          "name": "DSR#",
+          "net": "3V3"
+        },
+        {
+          "pin": "11",
+          "name": "RI#",
+          "net": "3V3"
+        },
+        {
+          "pin": "12",
+          "name": "DCD#",
+          "net": "3V3"
+        },
+        {
+          "pin": "13",
+          "name": "DTR#",
+          "net": "NC"
+        },
+        {
+          "pin": "14",
+          "name": "RTS#",
+          "net": "NC"
+        },
+        {
+          "pin": "15",
+          "name": "R232",
+          "net": "GND"
+        },
+        {
+          "pin": "16",
+          "name": "VCC",
+          "net": "3V3"
+        }
+      ]
+    },
+    {
+      "ref": "U2",
+      "pins": [
+        {
+          "pin": "1",
+          "name": "VIN",
+          "net": "5V_FUSED"
+        },
+        {
+          "pin": "2",
+          "name": "GND",
+          "net": "GND"
+        },
+        {
+          "pin": "3",
+          "name": "EN",
+          "net": "5V_FUSED"
+        },
+        {
+          "pin": "4",
+          "name": "NC",
+          "net": "NC"
+        },
+        {
+          "pin": "5",
+          "name": "VOUT",
+          "net": "3V3"
+        }
+      ]
+    },
+    {
+      "ref": "U4",
+      "pins": [
+        {
+          "pin": "1",
+          "name": "I/O1",
+          "net": "USB_DP"
+        },
+        {
+          "pin": "2",
+          "name": "GND",
+          "net": "GND"
+        },
+        {
+          "pin": "3",
+          "name": "I/O2",
+          "net": "USB_DM"
+        },
+        {
+          "pin": "4",
+          "name": "I/O2",
+          "net": "USB_DM"
+        },
+        {
+          "pin": "5",
+          "name": "VBUS",
+          "net": "VBUS_RAW"
+        },
+        {
+          "pin": "6",
+          "name": "I/O1",
+          "net": "USB_DP"
+        }
+      ]
+    },
+    {
+      "ref": "F1",
+      "pins": [
+        {
+          "pin": "1",
+          "name": "IN",
+          "net": "VBUS_RAW"
+        },
+        {
+          "pin": "2",
+          "name": "OUT",
+          "net": "5V_FUSED"
+        }
+      ]
+    },
+    {
+      "ref": "R1",
+      "pins": [
+        {
+          "pin": "1",
+          "name": "1",
+          "net": "CC1"
+        },
+        {
+          "pin": "2",
+          "name": "2",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "R2",
+      "pins": [
+        {
+          "pin": "1",
+          "name": "1",
+          "net": "CC2"
+        },
+        {
+          "pin": "2",
+          "name": "2",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "R3",
+      "pins": [
+        {
+          "pin": "1",
+          "name": "1",
+          "net": "3V3"
+        },
+        {
+          "pin": "2",
+          "name": "2",
+          "net": "U1_RXD"
+        }
+      ]
+    },
+    {
+      "ref": "R4",
+      "pins": [
+        {
+          "pin": "1",
+          "name": "1",
+          "net": "3V3"
+        },
+        {
+          "pin": "2",
+          "name": "2",
+          "net": "LED_A"
+        }
+      ]
+    },
+    {
+      "ref": "R5",
+      "pins": [
+        {
+          "pin": "1",
+          "name": "1",
+          "net": "U1_TXD"
+        },
+        {
+          "pin": "2",
+          "name": "2",
+          "net": "TXD_HDR"
+        }
+      ]
+    },
+    {
+      "ref": "R6",
+      "pins": [
+        {
+          "pin": "1",
+          "name": "1",
+          "net": "U1_RXD"
+        },
+        {
+          "pin": "2",
+          "name": "2",
+          "net": "RXD_HDR"
+        }
+      ]
+    },
+    {
+      "ref": "C1",
+      "pins": [
+        {
+          "pin": "1",
+          "name": "1",
+          "net": "3V3"
+        },
+        {
+          "pin": "2",
+          "name": "2",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "C2",
+      "pins": [
+        {
+          "pin": "1",
+          "name": "1",
+          "net": "3V3"
+        },
+        {
+          "pin": "2",
+          "name": "2",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "C3",
+      "pins": [
+        {
+          "pin": "1",
+          "name": "1",
+          "net": "3V3"
+        },
+        {
+          "pin": "2",
+          "name": "2",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "C4",
+      "pins": [
+        {
+          "pin": "1",
+          "name": "1",
+          "net": "VBUS_RAW"
+        },
+        {
+          "pin": "2",
+          "name": "2",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "C5",
+      "pins": [
+        {
+          "pin": "1",
+          "name": "1",
+          "net": "5V_FUSED"
+        },
+        {
+          "pin": "2",
+          "name": "2",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "C6",
+      "pins": [
+        {
+          "pin": "1",
+          "name": "1",
+          "net": "3V3"
+        },
+        {
+          "pin": "2",
+          "name": "2",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "D1",
+      "pins": [
+        {
+          "pin": "1",
+          "name": "A",
+          "net": "LED_A"
+        },
+        {
+          "pin": "2",
+          "name": "K",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "TP1",
+      "pins": [
+        {
+          "pin": "1",
+          "name": "TP",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "TP2",
+      "pins": [
+        {
+          "pin": "1",
+          "name": "TP",
+          "net": "VBUS_RAW"
+        }
+      ]
+    },
+    {
+      "ref": "TP3",
+      "pins": [
+        {
+          "pin": "1",
+          "name": "TP",
+          "net": "5V_FUSED"
+        }
+      ]
+    },
+    {
+      "ref": "TP4",
+      "pins": [
+        {
+          "pin": "1",
+          "name": "TP",
+          "net": "3V3"
+        }
+      ]
+    }
+  ],
+  "invariants": [
+    {
+      "id": "INV-01",
+      "type": "net_has_exact",
+      "net": "USB_DP",
+      "pins": [
+        "J1.A6",
+        "J1.B6",
+        "U4.1",
+        "U4.6",
+        "U1.5"
+      ],
+      "desc": "USB D+ flows J1 -> U4 flow-through pins 1/6 -> U1 UD+ pin 5"
+    },
+    {
+      "id": "INV-02",
+      "type": "net_has_exact",
+      "net": "USB_DM",
+      "pins": [
+        "J1.A7",
+        "J1.B7",
+        "U4.3",
+        "U4.4",
+        "U1.6"
+      ],
+      "desc": "USB D- flows J1 -> U4 flow-through pins 3/4 -> U1 UD- pin 6"
+    },
+    {
+      "id": "INV-03",
+      "type": "net_has_exact",
+      "net": "CC1",
+      "pins": [
+        "J1.A5",
+        "R1.1"
+      ],
+      "desc": "CC1 has its own resistor R1"
+    },
+    {
+      "id": "INV-04",
+      "type": "net_has_exact",
+      "net": "CC2",
+      "pins": [
+        "J1.B5",
+        "R2.1"
+      ],
+      "desc": "CC2 has its own resistor R2 (not shared with CC1)"
+    },
+    {
+      "id": "INV-05",
+      "type": "net_has_exact",
+      "net": "VBUS_RAW",
+      "pins": [
+        "J1.A4",
+        "J1.A9",
+        "J1.B4",
+        "J1.B9",
+        "U4.5",
+        "C4.1",
+        "F1.1",
+        "TP2.1"
+      ],
+      "desc": "Connector VBUS -> U4 VBUS clamp/C4 -> fuse input"
+    },
+    {
+      "id": "INV-06",
+      "type": "net_has_exact",
+      "net": "5V_FUSED",
+      "pins": [
+        "F1.2",
+        "U2.1",
+        "U2.3",
+        "C5.1",
+        "TP3.1"
+      ],
+      "desc": "Fuse output -> LDO VIN/EN, C5, TP3"
+    },
+    {
+      "id": "INV-07",
+      "type": "net_has",
+      "net": "GND",
+      "pins": [
+        "J1.A1",
+        "J1.A12",
+        "J1.B1",
+        "J1.B12",
+        "J1.SHIELD",
+        "U4.2",
+        "C4.2",
+        "R1.2",
+        "R2.2",
+        "U2.2",
+        "C5.2",
+        "C6.2",
+        "U1.1",
+        "U1.9",
+        "U1.15",
+        "C1.2",
+        "C2.2",
+        "C3.2",
+        "D1.2",
+        "J2.1",
+        "TP1.1"
+      ],
+      "desc": "Connector/shield/ESD/LDO/bridge/UART/test ground references"
+    },
+    {
+      "id": "INV-08",
+      "type": "net_has",
+      "net": "3V3",
+      "pins": [
+        "U2.5",
+        "C6.1",
+        "C3.1",
+        "U1.16",
+        "U1.4",
+        "C1.1",
+        "C2.1",
+        "R3.1",
+        "R4.1",
+        "J2.2",
+        "TP4.1",
+        "U1.10",
+        "U1.11",
+        "U1.12"
+      ],
+      "desc": "3V3 feeds U1 VCC/V3, decoupling, pull-up/LED, straps, J2.2 and TP4"
+    },
+    {
+      "id": "INV-09",
+      "type": "net_has_exact",
+      "net": "U1_RXD",
+      "pins": [
+        "U1.3",
+        "R3.2",
+        "R6.1"
+      ],
+      "desc": "RXD pull-up R3 is on the U1 side of series R6"
+    },
+    {
+      "id": "INV-10",
+      "type": "net_has_exact",
+      "net": "RXD_HDR",
+      "pins": [
+        "R6.2",
+        "J2.4"
+      ],
+      "desc": "RXD reaches J2.4 through series R6"
+    },
+    {
+      "id": "INV-11",
+      "type": "net_has_exact",
+      "net": "U1_TXD",
+      "pins": [
+        "U1.2",
+        "R5.1"
+      ],
+      "desc": "TXD leaves U1 pin 2 into series R5"
+    },
+    {
+      "id": "INV-12",
+      "type": "net_has_exact",
+      "net": "TXD_HDR",
+      "pins": [
+        "R5.2",
+        "J2.3"
+      ],
+      "desc": "TXD reaches J2.3 through series R5"
+    },
+    {
+      "id": "INV-13",
+      "type": "net_has_exact",
+      "net": "LED_A",
+      "pins": [
+        "R4.2",
+        "D1.1"
+      ],
+      "desc": "LED anode is driven through R4"
+    },
+    {
+      "id": "INV-14",
+      "type": "pin_net",
+      "pin": "U2.4",
+      "net": "NC",
+      "desc": "AP2112K pin 4 NC"
+    },
+    {
+      "id": "INV-15",
+      "type": "pin_net",
+      "pin": "U1.7",
+      "net": "NC",
+      "desc": "CH340C pin 7 NC must float"
+    },
+    {
+      "id": "INV-16",
+      "type": "pin_net",
+      "pin": "U1.8",
+      "net": "NC",
+      "desc": "CH340C pin 8 NC/OUT# left unconnected"
+    },
+    {
+      "id": "INV-17",
+      "type": "pins_not_in_net",
+      "pins": [
+        "U1.7",
+        "U1.8",
+        "U1.13",
+        "U1.14",
+        "J1.A8",
+        "J1.B8"
+      ],
+      "forbidden_nets": [
+        "3V3",
+        "GND",
+        "VBUS_RAW",
+        "5V_FUSED",
+        "USB_DP",
+        "USB_DM"
+      ],
+      "desc": "NC pins/SPARE outputs/SBU not tied to power/signal nets"
+    },
+    {
+      "id": "INV-18",
+      "type": "interface_edges",
+      "expected": {
+        "J1": "left",
+        "J2": "right",
+        "D1": "top",
+        "TP1": "bottom"
+      },
+      "desc": "External/service/indicator/test interfaces placed on board edges"
+    },
+    {
+      "id": "INV-19",
+      "type": "interface_external",
+      "require_true": [
+        "J1",
+        "J2"
+      ],
+      "desc": "J1 and J2 are external-contact interfaces"
+    },
+    {
+      "id": "INV-20",
+      "type": "component_pin_count",
+      "ref": "U1",
+      "count": 16
+    },
+    {
+      "id": "INV-21",
+      "type": "component_pin_count",
+      "ref": "U2",
+      "count": 5
+    },
+    {
+      "id": "INV-22",
+      "type": "component_pin_count",
+      "ref": "U4",
+      "count": 6
+    },
+    {
+      "id": "INV-23",
+      "type": "component_pin_count",
+      "ref": "J1",
+      "count": 17
+    }
+  ],
+  "sourcing_policy": {
+    "preference": "LCSC (立创商城) for most BOM items; record Cxxxx + manufacturer + MPN + exact package + stock/price/MOQ check date + alternates/exceptions; no fabricated C numbers",
+    "candidate_verification_date": "2026-12-18",
+    "candidate_verified_refs": [
+      "J1",
+      "U1",
+      "U2",
+      "U4",
+      "R1",
+      "R2",
+      "R3",
+      "R5",
+      "R6",
+      "C1",
+      "C2",
+      "C4"
+    ],
+    "pending_refs": [
+      "J2",
+      "F1",
+      "D1",
+      "R4",
+      "C3",
+      "C5",
+      "C6"
+    ],
+    "footprint_policy": "Prefer verified EDA/LCSC/vendor footprints; if missing or package variant mismatched, draw per manufacturer official datasheet/package drawing/recommended land pattern (or dimension drawing + IPC-7351 with documented assumptions), then verify pin map 1:1, 1:1 print, 3D, DRC test board and first article."
+  }
+}
